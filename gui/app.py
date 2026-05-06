@@ -35,7 +35,7 @@ COLORS = {
     'log_bg': '#0A0F1E',       # 日志背景
 }
 
-VERSION = "Lite v1.0.0"
+VERSION = "Lite v1.1.0"
 APP_NAME = "数据脱敏工具"
 SUBTITLE = "金融文件一键脱敏 · 本地离线 · 零数据上传"
 
@@ -314,13 +314,21 @@ class DesensitizeApp:
         self.log_text.tag_config('info', foreground=COLORS['text_muted'])
         self.log_text.tag_config('header', foreground=COLORS['primary'])
 
-        # 清空日志按钮
-        tk.Button(parent, text='清空日志',
+        # 日志操作按钮行（复制 + 清空）
+        log_btn_row = tk.Frame(parent, bg=COLORS['bg'])
+        log_btn_row.pack(fill='x')
+        tk.Button(log_btn_row, text='📋 复制全部日志',
                    font=('Microsoft YaHei', 8),
                    bg=COLORS['surface2'], fg=COLORS['text_dim'],
                    activebackground=COLORS['border'],
                    bd=0, pady=4, cursor='hand2',
-                   command=self._clear_log).pack(fill='x')
+                   command=self._copy_log).pack(side='left', fill='x', expand=True)
+        tk.Button(log_btn_row, text='清空',
+                   font=('Microsoft YaHei', 8),
+                   bg=COLORS['surface2'], fg=COLORS['text_dim'],
+                   activebackground=COLORS['border'],
+                   bd=0, pady=4, padx=10, cursor='hand2',
+                   command=self._clear_log).pack(side='right')
 
     def _build_status_bar(self):
         """底部状态栏"""
@@ -491,6 +499,18 @@ class DesensitizeApp:
         self.log_text.config(state='normal')
         self.log_text.delete('1.0', 'end')
         self.log_text.config(state='disabled')
+
+    def _copy_log(self):
+        """复制日志全文到剪贴板"""
+        content = self.log_text.get('1.0', 'end').strip()
+        if not content:
+            messagebox.showinfo('提示', '日志为空')
+            return
+        self.root.clipboard_clear()
+        self.root.clipboard_append(content)
+        self.root.update()  # 保持剪贴板内容
+        # 短暂改变按钮文字提示已复制
+        self._log('✓ 日志已复制到剪贴板', 'success')
 
 
 # ─────────────────────────────────────────────

@@ -1,6 +1,6 @@
 name: Build & Release
 
-# 触发条件：推送 tag（如 v1.0.0）或手动触发
+# 触发条件：推送 tag（如 v1.1.0）或手动触发
 on:
   push:
     tags:
@@ -8,9 +8,9 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: '版本号（如 v1.0.0）'
+        description: '版本号（如 v1.1.0）'
         required: true
-        default: 'v1.0.0'
+        default: 'v1.1.0'
 
 jobs:
   # ─────────────────────────────────────────────────────────────
@@ -33,7 +33,7 @@ jobs:
       - name: 安装依赖
         run: |
           python -m pip install --upgrade pip
-          pip install pyinstaller openpyxl pdfplumber
+          pip install pyinstaller openpyxl xlrd pdfplumber reportlab
 
       - name: 打包为 .exe（单文件）
         run: |
@@ -41,9 +41,13 @@ jobs:
             --hidden-import tkinter `
             --hidden-import tkinter.ttk `
             --hidden-import openpyxl `
+            --hidden-import xlrd `
             --hidden-import pdfplumber `
             --hidden-import pdfminer `
             --hidden-import pdfminer.high_level `
+            --hidden-import reportlab `
+            --hidden-import reportlab.pdfgen `
+            --hidden-import reportlab.lib.pagesizes `
             main.py
 
       - name: 验证产物
@@ -78,7 +82,7 @@ jobs:
       - name: 安装依赖
         run: |
           python -m pip install --upgrade pip
-          pip install pyinstaller openpyxl pdfplumber
+          pip install pyinstaller openpyxl xlrd pdfplumber reportlab
 
       - name: 打包为 macOS 单文件二进制
         run: |
@@ -86,9 +90,13 @@ jobs:
             --hidden-import tkinter \
             --hidden-import tkinter.ttk \
             --hidden-import openpyxl \
+            --hidden-import xlrd \
             --hidden-import pdfplumber \
             --hidden-import pdfminer \
             --hidden-import pdfminer.high_level \
+            --hidden-import reportlab \
+            --hidden-import reportlab.pdfgen \
+            --hidden-import reportlab.lib.pagesizes \
             main.py
 
       - name: 验证产物
@@ -132,7 +140,7 @@ jobs:
       - name: 安装 Python 依赖
         run: |
           python -m pip install --upgrade pip
-          pip install pyinstaller openpyxl pdfplumber
+          pip install pyinstaller openpyxl xlrd pdfplumber reportlab
 
       - name: 打包为 Linux 单文件二进制
         run: |
@@ -140,9 +148,13 @@ jobs:
             --hidden-import tkinter \
             --hidden-import tkinter.ttk \
             --hidden-import openpyxl \
+            --hidden-import xlrd \
             --hidden-import pdfplumber \
             --hidden-import pdfminer \
             --hidden-import pdfminer.high_level \
+            --hidden-import reportlab \
+            --hidden-import reportlab.pdfgen \
+            --hidden-import reportlab.lib.pagesizes \
             main.py
 
       - name: 验证产物
@@ -215,6 +227,12 @@ jobs:
 
             **金融文件一键脱敏 · 本地离线 · 零数据上传**
 
+            ### 🆕 v1.1.0 更新内容
+            - ✅ 新增支持旧版 `.xls` 格式（Excel 97-2003），自动转换为 xlsx 输出
+            - ✅ 修复 PDF 处理依赖缺失问题（reportlab 现已内置）
+            - ✅ 日志面板新增「📋 复制全部日志」按钮，一键复制错误信息
+            - ✅ 改善错误提示，中文友好提示替代英文报错
+
             ### 下载说明
 
             | 平台 | 文件 | 说明 |
@@ -224,16 +242,16 @@ jobs:
             | 🐧 Linux | `desensitize-lite-linux` | `chmod +x` 后运行 |
 
             ### 支持的脱敏字段
-            - 公司名称（保留行业特征）
+            - 公司名称（保留行业特征，如"某科技公司"）
             - 法定代表人姓名
-            - 身份证号（18位）
-            - 手机号（中国大陆）
+            - 身份证号（18位，中间8位打码）
+            - 手机号（中国大陆，中间4位打码）
             - 邮箱地址
             - 统一社会信用代码
             - 银行卡号
 
             ### 支持的文件格式
-            Excel (.xlsx/.xls) · CSV · TXT · 文字型 PDF · ZIP 压缩包
+            Excel (.xlsx / .xls 旧版完全支持) · CSV · TXT · 文字型 PDF · ZIP 压缩包
 
             ---
             > 本工具完全离线运行，所有处理在本地完成，不上传任何数据。
